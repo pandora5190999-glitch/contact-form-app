@@ -9,18 +9,25 @@
 
 ## 環境構築手順
 1. リポジトリをクローン
+```
 git clone ここにリポジトリURLを記載
 cd ここにcloneで作成されたディレクトリ名を記載
+```
+
 
 2. 環境変数の設定
+```
 cp .env.example .env
+```
 
+```
 DB_CONNECTION=mysql
 DB_HOST=mysql
 DB_PORT=3306
 DB_DATABASE=laravel
 DB_USERNAME=sail
 DB_PASSWORD=password
+```
 
 3. Laravelパッケージのインストール
 ```
