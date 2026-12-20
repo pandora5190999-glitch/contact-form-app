@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Contact;
+use Illuminate\Support\Facades\DB;
 use App\Models\Tag;
 use App\Http\Requests\SearchContactRequest;
 use App\Http\Requests\StoreTagRequest;
+
 
 class CategoryController extends Controller
 {
@@ -146,5 +148,14 @@ class CategoryController extends Controller
     public function editTag(Tag $tag)
     {
         return view('admin.tags.edit', compact('tag'));
+    }
+    public function destroy(Contact $contact)
+    {
+        DB::transaction(function () use ($contact) {
+            $contact->tags()->detach();
+            $contact->delete();
+        });
+
+        return redirect()->route('admin');
     }
 }

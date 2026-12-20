@@ -22,7 +22,7 @@
                         <span class="text-sm font-medium text-white">お名前</span>
                     </div>
                     <div class="col-span-2 bg-white px-6 py-4 flex items-center">
-                        <span class="text-[#6b5744]">{{ $contact->last_name }}{{ $contact->first_name }}</span>
+                        <span class="text-[#6b5744]">{{ $contact->last_name }} {{ $contact->first_name }}</span>
                     </div>
                 </div>
 
@@ -78,7 +78,7 @@
                         <span class="text-sm font-medium text-white">お問い合わせの種類</span>
                     </div>
                     <div class="col-span-2 bg-white px-6 py-4 flex items-center">
-                        <span class="text-[#6b5744]">{{ $contact->category->content ?? '' }}</span>
+                        <span class="text-[#6b5744]">{{ $contact->category->contact ?? '' }}</span>
                     </div>
                 </div>
 
@@ -105,13 +105,16 @@
 
             <!-- アクションボタン -->
             <div class="flex justify-center gap-4 mt-8">
-                <a href="/admin"
+                <a href="{{ route('admin') }}"
                     class="px-8 py-3 bg-[#7d7470] hover:bg-[#6b5f57] border border-transparent rounded font-medium text-white transition">
                     一覧に戻る
                 </a>
-                <form action="/admin/contacts/{{ $contact->id }}" method="post">
+
+                <form action="{{ route('admin.contacts.destroy', $contact) }}" method="post"
+                    onsubmit="return confirm('このお問い合わせを削除しますか？');">
                     @csrf
                     @method('DELETE')
+
                     <button type="submit"
                         class="px-8 py-3 bg-red-500 hover:bg-red-600 border border-transparent rounded font-medium text-white transition">
                         削除
