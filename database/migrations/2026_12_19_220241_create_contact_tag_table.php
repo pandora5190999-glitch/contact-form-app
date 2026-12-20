@@ -12,10 +12,10 @@ return new class extends Migration {
     {
         Schema::create('contact_tag', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('contacts_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('tags_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('contact_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('tag_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
-            $table->unique(['contacts_id', 'tags_id']);
+            $table->unique(['contact_id', 'tag_id']);
         });
     }
 
