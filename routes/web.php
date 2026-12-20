@@ -1,11 +1,24 @@
 <?php
-use App\Models\Category;
-use App\Models\Contact;
-use App\Models\Tag;
+
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\TagController;
 
+// お問い合わせ画面（認証不要）
+Route::get('/', [ContactController::class, 'index'])
+    ->name('contact.index');
+
+Route::post('/contacts/confirm', [ContactController::class, 'confirm'])
+    ->name('contact.confirm');
+
+Route::post('/contacts', [ContactController::class, 'store'])
+    ->name('contact.store');
+
+Route::get('/thanks', [ContactController::class, 'thanks'])
+    ->name('contact.thanks');
+
+// 管理画面（認証必須）
 Route::middleware('auth')->group(function () {
 
     Route::get('/admin', [CategoryController::class, 'index'])
@@ -22,18 +35,6 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/admin/tags/{tag}/edit', [CategoryController::class, 'editTag'])
         ->name('admin.tags.edit');
-
-    Route::get('/', [ContactController::class, 'index'])
-        ->name('contact.index');
-
-    Route::post('/contacts/confirm', [ContactController::class, 'confirm'])
-        ->name('contact.confirm');
-
-    Route::post('/contacts', [ContactController::class, 'store'])
-        ->name('contact.store');
-
-    Route::get('/thanks', [ContactController::class, 'thanks'])
-        ->name('contact.thanks');
 
     Route::put('/admin/tags/{tag}', [TagController::class, 'update'])
         ->name('admin.tags.update');
