@@ -2,23 +2,23 @@
 use App\Models\Category;
 use App\Models\Contact;
 use App\Models\Tag;
-
-Route::get('/', function () {
-    return redirect()->route('login');
-});
+use App\Http\Controllers\CategoryController;
 
 Route::middleware('auth')->group(function () {
 
-    Route::get('/admin', function () {
-        $categories = Category::all();
-        $contacts = Contact::paginate(7);
-        $tags = Tag::all();
+    Route::get('/admin', [CategoryController::class, 'index'])
+        ->name('admin');
 
-        return view('admin.index', compact(
-            'categories',
-            'contacts',
-            'tags'
-        ));
-    })->name('admin');
+    Route::get('/admin/contacts/{contact}', [CategoryController::class, 'show'])
+        ->name('admin.show');
+
+    Route::get('/contacts/export', [CategoryController::class, 'export'])
+        ->name('contacts.export');
+
+    Route::post('/admin/tags', [CategoryController::class, 'storeTag'])
+        ->name('admin.tags.store');
+
+    Route::get('/admin/tags/{tag}/edit', [CategoryController::class, 'editTag'])
+        ->name('admin.tags.edit');
 
 });
