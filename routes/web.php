@@ -41,4 +41,7 @@ Route::middleware('auth')->group(function () {
 
     Route::delete('/admin/tags/{tag}', [TagController::class, 'destroy'])
         ->name('admin.tags.destroy');
+
+    Route::delete('/admin/contacts/{contact}', [CategoryController::class, 'destroy'])
+        ->name('admin.contacts.destroy');
 });
