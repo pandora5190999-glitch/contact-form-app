@@ -4,6 +4,7 @@ use App\Models\Contact;
 use App\Models\Tag;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\TagController;
 
 Route::middleware('auth')->group(function () {
 
@@ -34,4 +35,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/thanks', [ContactController::class, 'thanks'])
         ->name('contact.thanks');
 
+    Route::put('/admin/tags/{tag}', [TagController::class, 'update'])
+        ->name('admin.tags.update');
+
+    Route::delete('/admin/tags/{tag}', [TagController::class, 'destroy'])
+        ->name('admin.tags.destroy');
 });
