@@ -15,8 +15,10 @@ class Tag extends Model
 
     public function contacts()
     {
-        return $this->belongsToMany(Contact::class)
-            ->using(ContactTag::class)
+        return $this->belongsToMany(
+            Contact::class,
+            'contact_tag'
+        )->using(ContactTag::class)
             ->withTimestamps();
     }
 }

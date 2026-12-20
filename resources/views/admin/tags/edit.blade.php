@@ -21,15 +21,24 @@
                     <div class="mt-2 text-sm text-red-600">{{ $message }}</div>
                 @enderror
                 <div class="flex items-center gap-3 mt-4">
-                    <a href="/admin"
+                    <a href="{{ route('admin') }}"
                         class="px-6 py-2 bg-[#e8ddd2] text-[#9a938c] rounded hover:bg-[#ddd2c7] inline-block">
                         戻る
                     </a>
-                    <button type="submit"
-                        class="px-6 py-2 bg-[#7d7470] text-white rounded hover:bg-[#6b5f57]">
+
+                    <button type="submit" class="px-6 py-2 bg-[#7d7470] text-white rounded hover:bg-[#6b5f57]">
                         更新
                     </button>
+
+                    <button type="submit" form="delete-tag-form" onclick="return confirm('このタグを削除しますか？')"
+                        class="px-6 py-2 bg-red-600 text-white rounded hover:bg-red-700">
+                        削除
+                    </button>
                 </div>
+            </form>
+            <form id="delete-tag-form" action="{{ route('admin.tags.destroy', $tag) }}" method="POST">
+                @csrf
+                @method('DELETE')
             </form>
         </div>
     </div>
