@@ -17,3 +17,7 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+# 不要なファイル・配布用テンプレート
+/resources/Preparedblade-ConfirmationTest-ContactForm/
+/tash show -p stash@{1}
+/ail artisan route:list --path=admin
