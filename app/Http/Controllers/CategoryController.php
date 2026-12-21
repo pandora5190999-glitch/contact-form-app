@@ -8,13 +8,15 @@ use Illuminate\Support\Facades\DB;
 use App\Models\Tag;
 use App\Http\Requests\SearchContactRequest;
 use App\Http\Requests\StoreTagRequest;
-
+use Illuminate\Support\Facades\Gate;
 
 class CategoryController extends Controller
 {
     // 管理画面・検索結果の表示
     public function index(SearchContactRequest $request)
     {
+        Gate::authorize('viewAny', Contact::class);
+
         $contacts = $this->searchQuery($request->validated())
             ->paginate(7)
             ->withQueryString();
@@ -77,6 +79,8 @@ class CategoryController extends Controller
     // お問い合わせ詳細
     public function show(Contact $contact)
     {
+        Gate::authorize('view', $contact);
+
         $contact->load(['category', 'tags']);
 
         return view('admin.show', compact('contact'));
@@ -85,6 +89,8 @@ class CategoryController extends Controller
     // CSVエクスポート
     public function export(SearchContactRequest $request)
     {
+        Gate::authorize('export', Contact::class);
+
         $query = $this->searchQuery($request->validated());
 
         return response()->streamDownload(function () use ($query) {
@@ -151,6 +157,8 @@ class CategoryController extends Controller
     }
     public function destroy(Contact $contact)
     {
+        Gate::authorize('delete', $contact);
+
         DB::transaction(function () use ($contact) {
             $contact->tags()->detach();
             $contact->delete();

@@ -1,0 +1,32 @@
+[1mdiff --git a/Preparedblade-ConfirmationTest-ContactForm b/Preparedblade-ConfirmationTest-ContactForm[m
+[1mdeleted file mode 160000[m
+[1mindex bec61b9..0000000[m
+[1m--- a/Preparedblade-ConfirmationTest-ContactForm[m
+[1m+++ /dev/null[m
+[36m@@ -1 +0,0 @@[m
+[31m-Subproject commit bec61b9ed30f88f37edbc735fb7cbc99ad1d402a[m
+[1mdiff --git a/routes/web.php b/routes/web.php[m
+[1mindex 853677d..bb3fa95 100644[m
+[1m--- a/routes/web.php[m
+[1m+++ b/routes/web.php[m
+[36m@@ -4,6 +4,7 @@[m
+ use App\Models\Tag;[m
+ use App\Http\Controllers\CategoryController;[m
+ use App\Http\Controllers\ContactController;[m
+[32m+[m[32muse App\Http\Controllers\TagController;[m
+ [m
+ Route::middleware('auth')->group(function () {[m
+ [m
+[36m@@ -34,4 +35,11 @@[m
+     Route::get('/thanks', [ContactController::class, 'thanks'])[m
+         ->name('contact.thanks');[m
+ [m
+[32m+[m[32m    Route::put('/admin/tags/{tag}', [TagController::class, 'update'])[m
+[32m+[m[32m        ->name('admin.tags.update');[m
+[32m+[m
+[32m+[m[32m    Route::delete('/admin/tags/{tag}', [TagController::class, 'destroy'])[m
+[32m+[m[32m        ->name('admin.tags.destroy');[m
+[32m+[m
+[32m+[m
+ });[m
+\ No newline at end of file[m

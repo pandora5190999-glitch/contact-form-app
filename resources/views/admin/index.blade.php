@@ -57,10 +57,12 @@
                         </a>
                     </div>
                     <div>
-                        <a href="/contacts/export?{{ http_build_query(request()->query()) }}"
-                            class="px-6 py-2 bg-amber-600 text-white rounded hover:bg-amber-700 inline-block">
-                            エクスポート
-                        </a>
+                        @can('export', \App\Models\Contact::class)
+                            <a href="/contacts/export?{{ http_build_query(request()->query()) }}"
+                                class="px-6 py-2 bg-amber-600 text-white rounded hover:bg-amber-700 inline-block">
+                                エクスポート
+                            </a>
+                        @endcan
                     </div>
                     <!-- ページネーション -->
                     <div class="flex items-center">
@@ -86,7 +88,8 @@
                         @forelse ($contacts as $contact)
                             <tr>
                                 <td class="px-6 py-4 text-sm text-gray-700">
-                                    {{ $contact->last_name }}{{ $contact->first_name }}</td>
+                                    {{ $contact->last_name }}{{ $contact->first_name }}
+                                </td>
                                 <td class="px-6 py-4 text-sm text-gray-700">
                                     @php
                                         $genderLabels = [1 => '男性', 2 => '女性', 3 => 'その他'];
@@ -103,10 +106,12 @@
                                         @endforeach
                                     @endif
                                 </td>
-                                <td class="px-6 py-4 text-sm">
-                                    <a href="/admin/contacts/{{ $contact->id }}"
-                                        class="text-amber-600 hover:text-amber-800">詳細</a>
-                                </td>
+                                @can('view', $contact)
+                                    <td class="px-6 py-4 text-sm">
+                                        <a href="/admin/contacts/{{ $contact->id }}"
+                                            class="text-amber-600 hover:text-amber-800">詳細</a>
+                                    </td>
+                                @endcan
                             </tr>
                         @empty
                             <tr>
