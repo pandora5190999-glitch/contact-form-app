@@ -1,0 +1,263 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\Contact;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class CategoryTest extends TestCase
+{
+    use RefreshDatabase;
+
+    // 管理画面の表示
+    public function test_admin_page_can_be_displayed(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)
+            ->get('/admin');
+
+        $response->assertStatus(200);
+        $response->assertViewIs('admin.index');
+        $response->assertViewHas('contacts');
+    }
+
+    // お問い合わせ一覧の表示
+    public function test_contacts_can_be_displayed(): void
+    {
+        $user = User::factory()->create();
+
+        $contact = Contact::factory()->create([
+            'first_name' => '太郎',
+            'last_name' => '山田',
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get('/admin');
+
+        $response->assertStatus(200);
+        $response->assertSee('山田');
+        $response->assertSee('太郎');
+    }
+
+    // 名前による検索
+    public function test_contacts_can_be_searched_by_name(): void
+    {
+        $user = User::factory()->create();
+
+        Contact::factory()->create([
+            'last_name' => '山田',
+        ]);
+
+        Contact::factory()->create([
+            'last_name' => '佐藤',
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get('/admin?' . http_build_query([
+                'name' => '山田',
+            ]));
+
+        $response->assertStatus(200);
+        $response->assertSee('山田');
+        $response->assertDontSee('佐藤');
+    }
+
+    // メールアドレスによる検索
+    public function test_contacts_can_be_searched_by_email(): void
+    {
+        $user = User::factory()->create();
+
+        Contact::factory()->create([
+            'email' => 'yamada@example.com',
+        ]);
+
+        Contact::factory()->create([
+            'email' => 'sato@example.com',
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get('/admin?email=yamada');
+
+        $response->assertStatus(200);
+        $response->assertSee('yamada@example.com');
+        $response->assertDontSee('sato@example.com');
+    }
+
+    // 性別による検索
+    public function test_contacts_can_be_searched_by_gender(): void
+    {
+        $user = User::factory()->create();
+
+        $male = Contact::factory()->create([
+            'gender' => 1,
+        ]);
+
+        $female = Contact::factory()->create([
+            'gender' => 2,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get('/admin?gender=1');
+
+        $response->assertStatus(200);
+        $response->assertSee($male->email);
+        $response->assertDontSee($female->email);
+    }
+
+    // カテゴリによる検索
+    public function test_contacts_can_be_searched_by_category(): void
+    {
+        $user = User::factory()->create();
+
+        $category1 = Category::factory()->create();
+        $category2 = Category::factory()->create();
+
+        $contact1 = Contact::factory()->create([
+            'category_id' => $category1->id,
+        ]);
+
+        $contact2 = Contact::factory()->create([
+            'category_id' => $category2->id,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get('/admin?category_id=' . $category1->id);
+
+        $response->assertStatus(200);
+        $response->assertSee($contact1->email);
+        $response->assertDontSee($contact2->email);
+    }
+
+    // 日付による検索
+    public function test_contacts_can_be_searched_by_date(): void
+    {
+        $user = User::factory()->create();
+
+        $contact1 = Contact::factory()->create([
+            'created_at' => '2026-12-19 10:00:00',
+        ]);
+
+        $contact2 = Contact::factory()->create([
+            'created_at' => '2026-12-20 10:00:00',
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get('/admin?date=2026-12-19');
+
+        $response->assertStatus(200);
+        $response->assertSee($contact1->email);
+        $response->assertDontSee($contact2->email);
+    }
+
+    // ページネーション（1ページ7件）
+    public function test_contacts_are_paginated(): void
+    {
+        $user = User::factory()->create();
+
+        Contact::factory()->count(10)->create();
+
+        $response = $this->actingAs($user)
+            ->get('/admin');
+
+        $response->assertStatus(200);
+
+        $contacts = $response->viewData('contacts');
+
+        $this->assertCount(7, $contacts);
+        $this->assertEquals(10, $contacts->total());
+        $this->assertEquals(2, $contacts->lastPage());
+
+        $response = $this->actingAs($user)
+            ->get('/admin?page=2');
+
+        $response->assertStatus(200);
+
+        $this->assertCount(
+            3,
+            $response->viewData('contacts')
+        );
+    }
+
+    // 検索条件のリセット
+    public function test_search_conditions_can_be_reset(): void
+    {
+        $user = User::factory()->create();
+
+        Contact::factory()->create([
+            'last_name' => '山田',
+        ]);
+
+        Contact::factory()->create([
+            'last_name' => '佐藤',
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get('/admin?' . http_build_query([
+                'name' => '山田',
+            ]));
+
+        $response->assertDontSee('佐藤');
+
+        $response = $this->actingAs($user)
+            ->get('/admin');
+
+        $response->assertStatus(200);
+        $response->assertSee('山田');
+        $response->assertSee('佐藤');
+    }
+
+    // CSVエクスポート
+    public function test_contacts_can_be_exported(): void
+    {
+        $user = User::factory()->create();
+
+        $contact = Contact::factory()->create();
+
+        $response = $this->actingAs($user)
+            ->get('/contacts/export');
+
+        $response->assertStatus(200);
+        $response->assertDownload('contacts.csv');
+
+        $this->assertStringContainsString(
+            $contact->email,
+            $response->streamedContent()
+        );
+    }
+
+    // 検索結果のみCSVエクスポート
+    public function test_filtered_contacts_can_be_exported(): void
+    {
+        $user = User::factory()->create();
+
+        Contact::factory()->create([
+            'email' => 'yamada@example.com',
+        ]);
+
+        Contact::factory()->create([
+            'email' => 'sato@example.com',
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get('/contacts/export?email=yamada');
+
+        $response->assertStatus(200);
+        $response->assertDownload('contacts.csv');
+
+        $content = $response->streamedContent();
+
+        $this->assertStringContainsString(
+            'yamada@example.com',
+            $content
+        );
+
+        $this->assertStringNotContainsString(
+            'sato@example.com',
+            $content
+        );
+    }
+}
