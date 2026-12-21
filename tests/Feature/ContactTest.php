@@ -169,4 +169,113 @@ class ContactTest extends TestCase
         $response->assertStatus(200);
         $response->assertViewIs('contact.thanks');
     }
+    // お問い合わせフォームにカテゴリとタグが渡されること
+    public function test_contact_form_has_categories_and_tags(): void
+    {
+        $category = Category::factory()->create([
+            'contact' => '商品について',
+        ]);
+
+        $tag = Tag::factory()->create([
+            'name' => '重要',
+        ]);
+
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertViewIs('contact.index');
+        $response->assertViewHas('categories');
+        $response->assertViewHas('tags');
+
+        $response->assertSee($category->contact);
+        $response->assertSee($tag->name);
+    }
+
+    // 確認画面に入力内容が正しく表示されること
+    public function test_confirm_page_displays_contact_data(): void
+    {
+        $data = $this->contactData();
+
+        $category = Category::findOrFail(
+            $data['category_id']
+        );
+
+        $tag = Tag::factory()->create([
+            'name' => '重要',
+        ]);
+
+        $data['tags'] = [$tag->id];
+
+        $response = $this->post(
+            '/contacts/confirm',
+            $data
+        );
+
+        $response->assertOk();
+        $response->assertViewIs('contact.confirm');
+
+        $response->assertViewHas('contact');
+        $response->assertViewHas('category');
+        $response->assertViewHas('tags');
+
+        $response->assertSee($data['last_name']);
+        $response->assertSee($data['first_name']);
+        $response->assertSee($data['email']);
+        $response->assertSee($category->contact);
+        $response->assertSee($tag->name);
+    }
+
+    // 不正な入力ではお問い合わせが保存されないこと
+    public function test_invalid_contact_data_is_not_stored(): void
+    {
+        $response = $this->from('/')
+            ->post('/contacts', []);
+
+        $response->assertRedirect('/');
+
+        $response->assertSessionHasErrors([
+            'last_name',
+            'first_name',
+            'gender',
+            'email',
+            'tel',
+            'address',
+            'category_id',
+            'detail',
+        ]);
+
+        $this->assertDatabaseCount('contacts', 0);
+        $this->assertDatabaseCount('contact_tag', 0);
+    }
+
+    // 詳細画面にカテゴリとタグが表示されること
+    public function test_contact_details_display_category_and_tags(): void
+    {
+        $user = User::factory()->create();
+
+        $category = Category::factory()->create([
+            'contact' => '商品について',
+        ]);
+
+        $contact = Contact::factory()->create([
+            'category_id' => $category->id,
+        ]);
+
+        $tag = Tag::factory()->create([
+            'name' => '重要',
+        ]);
+
+        $contact->tags()->attach($tag->id);
+
+        $response = $this->actingAs($user)
+            ->get('/admin/contacts/' . $contact->id);
+
+        $response->assertOk();
+        $response->assertViewIs('admin.show');
+        $response->assertViewHas('contact');
+
+        $response->assertSee($category->contact);
+        $response->assertSee($tag->name);
+        $response->assertSee($contact->email);
+    }
 }

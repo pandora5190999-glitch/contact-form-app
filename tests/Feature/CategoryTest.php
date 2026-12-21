@@ -260,4 +260,86 @@ class CategoryTest extends TestCase
             $content
         );
     }
+    // CSVは検索条件がない場合に新しい順で出力される
+    public function test_csv_exports_contacts_in_latest_order(): void
+    {
+        $user = User::factory()->create();
+
+        $oldContact = Contact::factory()->create([
+            'email' => 'old@example.com',
+            'created_at' => '2026-12-19 10:00:00',
+        ]);
+
+        $newContact = Contact::factory()->create([
+            'email' => 'new@example.com',
+            'created_at' => '2026-12-20 10:00:00',
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get('/contacts/export');
+
+        $response->assertOk();
+        $response->assertDownload('contacts.csv');
+
+        $csv = $response->streamedContent();
+
+        $oldPosition = strpos(
+            $csv,
+            $oldContact->email
+        );
+
+        $newPosition = strpos(
+            $csv,
+            $newContact->email
+        );
+
+        $this->assertNotFalse($oldPosition);
+        $this->assertNotFalse($newPosition);
+
+        $this->assertTrue(
+            $newPosition < $oldPosition
+        );
+    }
+
+    // CSV出力時に不正な性別を拒否する
+    public function test_csv_export_rejects_invalid_gender(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)
+            ->from('/admin')
+            ->get('/contacts/export?gender=4');
+
+        $response->assertRedirect('/admin');
+        $response->assertSessionHasErrors('gender');
+    }
+
+    // CSV出力時に存在しないカテゴリを拒否する
+    public function test_csv_export_rejects_nonexistent_category(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)
+            ->from('/admin')
+            ->get('/contacts/export?category_id=999999');
+
+        $response->assertRedirect('/admin');
+
+        $response->assertSessionHasErrors(
+            'category_id'
+        );
+    }
+
+    // 管理画面の検索時に不正な性別を拒否する
+    public function test_admin_search_rejects_invalid_gender(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)
+            ->from('/admin')
+            ->get('/admin?gender=4');
+
+        $response->assertRedirect('/admin');
+        $response->assertSessionHasErrors('gender');
+    }
 }
