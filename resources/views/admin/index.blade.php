@@ -36,7 +36,7 @@
                             <option value="">お問い合わせの種類</option>
                             @foreach ($categories as $category)
                                 <option value="{{ $category->id }}" {{ request('category_id') == $category->id ? 'selected' : '' }}>
-                                    {{ $category->content }}
+                                    {{ $category->contact }}
                                 </option>
                             @endforeach
                         </select>
