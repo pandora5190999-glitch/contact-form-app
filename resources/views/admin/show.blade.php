@@ -110,16 +110,18 @@
                     一覧に戻る
                 </a>
 
-                <form action="{{ route('admin.contacts.destroy', $contact) }}" method="post"
-                    onsubmit="return confirm('このお問い合わせを削除しますか？');">
-                    @csrf
-                    @method('DELETE')
+                @can('delete', $contact)
+                    <form action="{{ route('admin.contacts.destroy', $contact) }}" method="post"
+                        onsubmit="return confirm('このお問い合わせを削除しますか？');">
+                        @csrf
+                        @method('DELETE')
 
-                    <button type="submit"
-                        class="px-8 py-3 bg-red-500 hover:bg-red-600 border border-transparent rounded font-medium text-white transition">
-                        削除
-                    </button>
-                </form>
+                        <button type="submit"
+                            class="px-8 py-3 bg-red-500 hover:bg-red-600 border border-transparent rounded font-medium text-white transition">
+                            削除
+                        </button>
+                    </form>
+                @endcan
             </div>
         </div>
     </div>
