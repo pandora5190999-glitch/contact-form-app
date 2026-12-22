@@ -38,7 +38,7 @@ class AuthenticationTest extends TestCase
         $contact = Contact::factory()->create();
 
         $response = $this->get(
-            '/admin/contacts/' . $contact->id
+            '/admin/contacts/'.$contact->id
         );
 
         $response->assertRedirect('/login');
@@ -50,7 +50,7 @@ class AuthenticationTest extends TestCase
         $contact = Contact::factory()->create();
 
         $response = $this->delete(
-            '/admin/contacts/' . $contact->id
+            '/admin/contacts/'.$contact->id
         );
 
         $response->assertRedirect('/login');
@@ -88,7 +88,7 @@ class AuthenticationTest extends TestCase
         $tag = Tag::factory()->create();
 
         $response = $this->get(
-            '/admin/tags/' . $tag->id . '/edit'
+            '/admin/tags/'.$tag->id.'/edit'
         );
 
         $response->assertRedirect('/login');
@@ -102,7 +102,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $response = $this->put(
-            '/admin/tags/' . $tag->id,
+            '/admin/tags/'.$tag->id,
             [
                 'name' => '対応済み',
             ]
@@ -127,7 +127,7 @@ class AuthenticationTest extends TestCase
         $tag = Tag::factory()->create();
 
         $response = $this->delete(
-            '/admin/tags/' . $tag->id
+            '/admin/tags/'.$tag->id
         );
 
         $response->assertRedirect('/login');

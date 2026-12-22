@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Category;
-use App\Models\Contact;
-use Illuminate\Support\Facades\DB;
-use App\Models\Tag;
 use App\Http\Requests\SearchContactRequest;
 use App\Http\Requests\StoreTagRequest;
+use App\Models\Category;
+use App\Models\Contact;
+use App\Models\Tag;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class CategoryController extends Controller
@@ -36,14 +36,14 @@ class CategoryController extends Controller
     {
         $query = Contact::with(['category', 'tags']);
 
-        if (!empty($filters['name'])) {
+        if (! empty($filters['name'])) {
             $name = $filters['name'];
 
             $query->where(function ($q) use ($name) {
                 $q->where('last_name', 'like', "%{$name}%")
                     ->orWhere('first_name', 'like', "%{$name}%")
                     ->orWhereRaw(
-                        "CONCAT(last_name, first_name) LIKE ?",
+                        'CONCAT(last_name, first_name) LIKE ?',
                         ["%{$name}%"]
                     )
                     ->orWhereRaw(
@@ -53,23 +53,23 @@ class CategoryController extends Controller
             });
         }
 
-        if (!empty($filters['email'])) {
+        if (! empty($filters['email'])) {
             $query->where(
                 'email',
                 'like',
-                '%' . $filters['email'] . '%'
+                '%'.$filters['email'].'%'
             );
         }
 
-        if (!empty($filters['gender'])) {
+        if (! empty($filters['gender'])) {
             $query->where('gender', $filters['gender']);
         }
 
-        if (!empty($filters['category_id'])) {
+        if (! empty($filters['category_id'])) {
             $query->where('category_id', $filters['category_id']);
         }
 
-        if (!empty($filters['date'])) {
+        if (! empty($filters['date'])) {
             $query->whereDate('created_at', $filters['date']);
         }
 
@@ -123,7 +123,7 @@ class CategoryController extends Controller
 
                 fputcsv($stream, [
                     $contact->id,
-                    $contact->last_name . ' ' . $contact->first_name,
+                    $contact->last_name.' '.$contact->first_name,
                     $gender,
                     $contact->email,
                     $contact->tel,
@@ -155,6 +155,7 @@ class CategoryController extends Controller
     {
         return view('admin.tags.edit', compact('tag'));
     }
+
     public function destroy(Contact $contact)
     {
         Gate::authorize('delete', $contact);

@@ -10,7 +10,7 @@ class CategoryFactory extends Factory
     {
         return [
             'contact' => fake()->unique()->word()
-                . 'についてのお問い合わせ',
+                .'についてのお問い合わせ',
         ];
     }
 }

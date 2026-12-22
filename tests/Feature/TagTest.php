@@ -81,7 +81,7 @@ class TagTest extends TestCase
         $tag = Tag::factory()->create();
 
         $response = $this->actingAs($user)
-            ->get('/admin/tags/' . $tag->id . '/edit');
+            ->get('/admin/tags/'.$tag->id.'/edit');
 
         $response->assertStatus(200);
         $response->assertViewIs('admin.tags.edit');
@@ -98,7 +98,7 @@ class TagTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)
-            ->put('/admin/tags/' . $tag->id, [
+            ->put('/admin/tags/'.$tag->id, [
                 'name' => '対応済み',
             ]);
 
@@ -125,7 +125,7 @@ class TagTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)
-            ->put('/admin/tags/' . $tag->id, [
+            ->put('/admin/tags/'.$tag->id, [
                 'name' => '重要',
             ]);
 
@@ -147,7 +147,7 @@ class TagTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)
-            ->put('/admin/tags/' . $tag->id, [
+            ->put('/admin/tags/'.$tag->id, [
                 'name' => '対応済み',
             ]);
 
@@ -166,7 +166,7 @@ class TagTest extends TestCase
         $tag = Tag::factory()->create();
 
         $response = $this->actingAs($user)
-            ->delete('/admin/tags/' . $tag->id);
+            ->delete('/admin/tags/'.$tag->id);
 
         $response->assertRedirect('/admin');
 
@@ -185,7 +185,7 @@ class TagTest extends TestCase
         $contact->tags()->attach($tag->id);
 
         $response = $this->actingAs($user)
-            ->delete('/admin/tags/' . $tag->id);
+            ->delete('/admin/tags/'.$tag->id);
 
         $response->assertRedirect('/admin');
 

@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Contact;
-use App\Models\Category;
-use App\Models\Tag;
 use App\Http\Requests\ContactRequest;
-use Illuminate\Support\Facades\DB;
+use App\Models\Category;
+use App\Models\Contact;
+use App\Models\Tag;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 
 class ContactController extends Controller
 {

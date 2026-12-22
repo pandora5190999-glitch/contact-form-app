@@ -15,7 +15,7 @@ class ContactFactory extends Factory
             'last_name' => fake('ja_JP')->lastName(),
             'gender' => fake()->numberBetween(1, 3),
             'email' => fake()->unique()->safeEmail(),
-            'tel' => '090' . fake()->numerify('########'),
+            'tel' => '090'.fake()->numerify('########'),
             'address' => fake('ja_JP')->address(),
             'building' => null,
             'detail' => 'テスト用のお問い合わせです。',

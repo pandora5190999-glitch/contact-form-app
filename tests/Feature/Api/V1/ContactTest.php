@@ -75,7 +75,7 @@ class ContactTest extends TestCase
 
         foreach (['山田', '太郎', 'yamada'] as $keyword) {
             $response = $this->getJson(
-                self::BASE_URL . '?' . http_build_query([
+                self::BASE_URL.'?'.http_build_query([
                     'keyword' => $keyword,
                 ])
             );
@@ -129,7 +129,7 @@ class ContactTest extends TestCase
         // 各検索条件を個別に検証
         foreach ($filters as $key => $value) {
             $response = $this->getJson(
-                self::BASE_URL . '?' . http_build_query([
+                self::BASE_URL.'?'.http_build_query([
                     $key => $value,
                 ])
             );
@@ -140,7 +140,7 @@ class ContactTest extends TestCase
 
         // 複数の検索条件を組み合わせて検証
         $response = $this->getJson(
-            self::BASE_URL . '?' . http_build_query($filters)
+            self::BASE_URL.'?'.http_build_query($filters)
         );
 
         $response->assertOk();
@@ -158,7 +158,7 @@ class ContactTest extends TestCase
         Contact::factory()->count(25)->create();
 
         $response = $this->getJson(
-            self::BASE_URL . '?per_page=10&page=1'
+            self::BASE_URL.'?per_page=10&page=1'
         );
 
         $response->assertOk();
@@ -169,7 +169,7 @@ class ContactTest extends TestCase
         $response->assertJsonPath('meta.total', 25);
 
         $secondPage = $this->getJson(
-            self::BASE_URL . '?per_page=10&page=2'
+            self::BASE_URL.'?per_page=10&page=2'
         );
 
         $secondPage->assertOk();
@@ -177,7 +177,7 @@ class ContactTest extends TestCase
         $secondPage->assertJsonPath('meta.current_page', 2);
 
         $thirdPage = $this->getJson(
-            self::BASE_URL . '?per_page=10&page=3'
+            self::BASE_URL.'?per_page=10&page=3'
         );
 
         $thirdPage->assertOk();
@@ -220,7 +220,7 @@ class ContactTest extends TestCase
 
         foreach ($invalidFilters as $key => $value) {
             $response = $this->getJson(
-                self::BASE_URL . '?' . http_build_query([
+                self::BASE_URL.'?'.http_build_query([
                     $key => $value,
                 ])
             );
@@ -232,6 +232,7 @@ class ContactTest extends TestCase
             ]);
         }
     }
+
     // お問い合わせ詳細をJSON形式で取得できる
     public function test_contact_details_can_be_retrieved(): void
     {
@@ -258,7 +259,7 @@ class ContactTest extends TestCase
         $contact->tags()->attach($tag->id);
 
         $response = $this->getJson(
-            self::BASE_URL . '/' . $contact->id
+            self::BASE_URL.'/'.$contact->id
         );
 
         $response->assertOk();
@@ -336,7 +337,7 @@ class ContactTest extends TestCase
     public function test_nonexistent_contact_returns_404(): void
     {
         $response = $this->getJson(
-            self::BASE_URL . '/999999'
+            self::BASE_URL.'/999999'
         );
 
         $response->assertNotFound();
@@ -345,6 +346,7 @@ class ContactTest extends TestCase
             'error' => 'お問い合わせが見つかりませんでした。',
         ]);
     }
+
     // 正しいお問い合わせデータを生成する
     private function validContactData(): array
     {
@@ -488,6 +490,7 @@ class ContactTest extends TestCase
         $this->assertDatabaseCount('contacts', 0);
         $this->assertDatabaseCount('contact_tag', 0);
     }
+
     // お問い合わせとタグを更新できる
     public function test_contact_can_be_updated(): void
     {
@@ -513,7 +516,7 @@ class ContactTest extends TestCase
         $data['detail'] = '更新後のお問い合わせ内容です。';
 
         $response = $this->putJson(
-            self::BASE_URL . '/' . $contact->id,
+            self::BASE_URL.'/'.$contact->id,
             $data
         );
 
@@ -609,7 +612,7 @@ class ContactTest extends TestCase
         $data = $this->validContactData();
 
         $response = $this->putJson(
-            self::BASE_URL . '/999999',
+            self::BASE_URL.'/999999',
             $data
         );
 
@@ -640,7 +643,7 @@ class ContactTest extends TestCase
 
         // 必須項目が未入力の場合
         $response = $this->putJson(
-            self::BASE_URL . '/' . $contact->id,
+            self::BASE_URL.'/'.$contact->id,
             []
         );
 
@@ -668,7 +671,7 @@ class ContactTest extends TestCase
         $data['tag_ids'] = [999999];
 
         $response = $this->putJson(
-            self::BASE_URL . '/' . $contact->id,
+            self::BASE_URL.'/'.$contact->id,
             $data
         );
 
@@ -698,6 +701,7 @@ class ContactTest extends TestCase
         $this->assertDatabaseCount('contacts', 1);
         $this->assertDatabaseCount('contact_tag', 1);
     }
+
     // お問い合わせを削除できる
     public function test_contact_can_be_deleted(): void
     {
@@ -706,7 +710,7 @@ class ContactTest extends TestCase
         $otherContact = Contact::factory()->create();
 
         $response = $this->deleteJson(
-            self::BASE_URL . '/' . $contact->id
+            self::BASE_URL.'/'.$contact->id
         );
 
         $response->assertNoContent();
@@ -730,7 +734,7 @@ class ContactTest extends TestCase
         $contact = Contact::factory()->create();
 
         $response = $this->deleteJson(
-            self::BASE_URL . '/999999'
+            self::BASE_URL.'/999999'
         );
 
         $response->assertNotFound();
@@ -766,7 +770,7 @@ class ContactTest extends TestCase
         $this->assertDatabaseCount('contact_tag', 4);
 
         $response = $this->deleteJson(
-            self::BASE_URL . '/' . $contact->id
+            self::BASE_URL.'/'.$contact->id
         );
 
         $response->assertNoContent();

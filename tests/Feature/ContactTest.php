@@ -126,7 +126,7 @@ class ContactTest extends TestCase
         $contact = Contact::factory()->create();
 
         $response = $this->actingAs($user)
-            ->get('/admin/contacts/' . $contact->id);
+            ->get('/admin/contacts/'.$contact->id);
 
         $response->assertStatus(200);
         $response->assertViewIs('admin.show');
@@ -143,7 +143,7 @@ class ContactTest extends TestCase
         $contact->tags()->attach($tag->id);
 
         $response = $this->actingAs($user)
-            ->delete('/admin/contacts/' . $contact->id);
+            ->delete('/admin/contacts/'.$contact->id);
 
         $response->assertRedirect('/admin');
 
@@ -169,6 +169,7 @@ class ContactTest extends TestCase
         $response->assertStatus(200);
         $response->assertViewIs('contact.thanks');
     }
+
     // お問い合わせフォームにカテゴリとタグが渡されること
     public function test_contact_form_has_categories_and_tags(): void
     {
@@ -268,7 +269,7 @@ class ContactTest extends TestCase
         $contact->tags()->attach($tag->id);
 
         $response = $this->actingAs($user)
-            ->get('/admin/contacts/' . $contact->id);
+            ->get('/admin/contacts/'.$contact->id);
 
         $response->assertOk();
         $response->assertViewIs('admin.show');

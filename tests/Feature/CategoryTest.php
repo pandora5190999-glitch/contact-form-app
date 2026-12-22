@@ -57,7 +57,7 @@ class CategoryTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)
-            ->get('/admin?' . http_build_query([
+            ->get('/admin?'.http_build_query([
                 'name' => '山田',
             ]));
 
@@ -125,7 +125,7 @@ class CategoryTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)
-            ->get('/admin?category_id=' . $category1->id);
+            ->get('/admin?category_id='.$category1->id);
 
         $response->assertStatus(200);
         $response->assertSee($contact1->email);
@@ -196,7 +196,7 @@ class CategoryTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)
-            ->get('/admin?' . http_build_query([
+            ->get('/admin?'.http_build_query([
                 'name' => '山田',
             ]));
 
@@ -260,6 +260,7 @@ class CategoryTest extends TestCase
             $content
         );
     }
+
     // CSVは検索条件がない場合に新しい順で出力される
     public function test_csv_exports_contacts_in_latest_order(): void
     {

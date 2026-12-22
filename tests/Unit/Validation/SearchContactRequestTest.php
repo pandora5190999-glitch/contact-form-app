@@ -14,7 +14,7 @@ class SearchContactRequestTest extends TestCase
 
     private function validator(array $data)
     {
-        $request = new SearchContactRequest();
+        $request = new SearchContactRequest;
 
         return Validator::make(
             $data,

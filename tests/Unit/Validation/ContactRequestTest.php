@@ -34,7 +34,7 @@ class ContactRequestTest extends TestCase
 
     private function validator(array $data)
     {
-        $request = new ContactRequest();
+        $request = new ContactRequest;
 
         return Validator::make(
             $data,
