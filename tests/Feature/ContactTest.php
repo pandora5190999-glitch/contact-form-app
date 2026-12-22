@@ -62,6 +62,39 @@ class ContactTest extends TestCase
         $this->assertDatabaseHas('contacts', $data);
     }
 
+    // お問い合わせ内容の境界値を生成する
+    public static function detailLengthProvider(): array
+    {
+        return [
+            '110文字' => [110],
+            '111文字' => [111],
+            '119文字' => [119],
+            '120文字' => [120],
+        ];
+    }
+
+    /**
+     * @dataProvider detailLengthProvider
+     */
+    public function test_contact_can_be_stored_with_valid_detail_length(int $length): void
+    {
+        $data = $this->contactData();
+        $data['detail'] = str_repeat('あ', $length);
+
+        $response = $this->post('/contacts', $data);
+
+        $response->assertRedirect('/thanks');
+
+        $this->assertDatabaseHas('contacts', $data);
+
+        $contact = Contact::where('email', $data['email'])
+            ->firstOrFail();
+
+        $this->assertSame($data['detail'], $contact->detail);
+        $this->assertSame($length, mb_strlen($contact->detail));
+        $this->assertDatabaseCount('contacts', 1);
+    }
+
     // タグ付きお問い合わせの登録
     public function test_contact_can_be_created_with_tags(): void
     {

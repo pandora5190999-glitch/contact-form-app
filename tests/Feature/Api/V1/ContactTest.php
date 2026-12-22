@@ -368,6 +368,90 @@ class ContactTest extends TestCase
         ];
     }
 
+    // お問い合わせ内容の境界値を生成する
+    public static function detailLengthProvider(): array
+    {
+        return [
+            '110文字' => [110],
+            '111文字' => [111],
+            '119文字' => [119],
+            '120文字' => [120],
+        ];
+    }
+
+    /**
+     * @dataProvider detailLengthProvider
+     */
+    public function test_api_can_create_contact_with_valid_detail_length(int $length): void
+    {
+        $data = $this->validContactData();
+        $data['detail'] = str_repeat('あ', $length);
+
+        $response = $this->postJson(
+            self::BASE_URL,
+            $data
+        );
+
+        $response->assertCreated();
+
+        $response->assertJsonPath(
+            'data.detail',
+            $data['detail']
+        );
+
+        $contactId = $response->json('data.id');
+
+        $this->assertDatabaseHas('contacts', [
+            'id' => $contactId,
+            'detail' => $data['detail'],
+        ]);
+
+        $contact = Contact::findOrFail($contactId);
+
+        $this->assertSame($data['detail'], $contact->detail);
+        $this->assertSame($length, mb_strlen($contact->detail));
+        $this->assertDatabaseCount('contacts', 1);
+    }
+
+    /**
+     * @dataProvider detailLengthProvider
+     */
+    public function test_api_can_update_contact_with_valid_detail_length(int $length): void
+    {
+        $contact = Contact::factory()->create();
+
+        $data = $this->validContactData();
+        $data['detail'] = str_repeat('あ', $length);
+
+        $response = $this->putJson(
+            self::BASE_URL.'/'.$contact->id,
+            $data
+        );
+
+        $response->assertOk();
+
+        $response->assertJsonPath(
+            'data.id',
+            $contact->id
+        );
+
+        $response->assertJsonPath(
+            'data.detail',
+            $data['detail']
+        );
+
+        $this->assertDatabaseHas('contacts', [
+            'id' => $contact->id,
+            'detail' => $data['detail'],
+        ]);
+
+        $contact->refresh();
+
+        $this->assertSame($data['detail'], $contact->detail);
+        $this->assertSame($length, mb_strlen($contact->detail));
+        $this->assertDatabaseCount('contacts', 1);
+    }
+
     // お問い合わせとタグを登録できる
     public function test_contact_can_be_created(): void
     {
