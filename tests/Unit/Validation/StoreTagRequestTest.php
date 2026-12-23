@@ -14,7 +14,7 @@ class StoreTagRequestTest extends TestCase
 
     private function validator(array $data)
     {
-        $request = new StoreTagRequest();
+        $request = new StoreTagRequest;
 
         return Validator::make(
             $data,

@@ -62,13 +62,46 @@ class ContactTest extends TestCase
         $this->assertDatabaseHas('contacts', $data);
     }
 
+    // お問い合わせ内容の境界値を生成する
+    public static function detailLengthProvider(): array
+    {
+        return [
+            '110文字' => [110],
+            '111文字' => [111],
+            '119文字' => [119],
+            '120文字' => [120],
+        ];
+    }
+
+    /**
+     * @dataProvider detailLengthProvider
+     */
+    public function test_contact_can_be_stored_with_valid_detail_length(int $length): void
+    {
+        $data = $this->contactData();
+        $data['detail'] = str_repeat('あ', $length);
+
+        $response = $this->post('/contacts', $data);
+
+        $response->assertRedirect('/thanks');
+
+        $this->assertDatabaseHas('contacts', $data);
+
+        $contact = Contact::where('email', $data['email'])
+            ->firstOrFail();
+
+        $this->assertSame($data['detail'], $contact->detail);
+        $this->assertSame($length, mb_strlen($contact->detail));
+        $this->assertDatabaseCount('contacts', 1);
+    }
+
     // タグ付きお問い合わせの登録
     public function test_contact_can_be_created_with_tags(): void
     {
         $tag = Tag::factory()->create();
 
         $data = $this->contactData();
-        $data['tags'] = [$tag->id];
+        $data['tag_ids'] = [$tag->id];
 
         $response = $this->post('/contacts', $data);
 
@@ -126,7 +159,7 @@ class ContactTest extends TestCase
         $contact = Contact::factory()->create();
 
         $response = $this->actingAs($user)
-            ->get('/admin/contacts/' . $contact->id);
+            ->get('/admin/contacts/'.$contact->id);
 
         $response->assertStatus(200);
         $response->assertViewIs('admin.show');
@@ -143,7 +176,7 @@ class ContactTest extends TestCase
         $contact->tags()->attach($tag->id);
 
         $response = $this->actingAs($user)
-            ->delete('/admin/contacts/' . $contact->id);
+            ->delete('/admin/contacts/'.$contact->id);
 
         $response->assertRedirect('/admin');
 
@@ -169,6 +202,7 @@ class ContactTest extends TestCase
         $response->assertStatus(200);
         $response->assertViewIs('contact.thanks');
     }
+
     // お問い合わせフォームにカテゴリとタグが渡されること
     public function test_contact_form_has_categories_and_tags(): void
     {
@@ -204,7 +238,7 @@ class ContactTest extends TestCase
             'name' => '重要',
         ]);
 
-        $data['tags'] = [$tag->id];
+        $data['tag_ids'] = [$tag->id];
 
         $response = $this->post(
             '/contacts/confirm',
@@ -223,6 +257,15 @@ class ContactTest extends TestCase
         $response->assertSee($data['email']);
         $response->assertSee($category->contact);
         $response->assertSee($tag->name);
+
+        $response->assertViewHas('contact', $data);
+
+        $response->assertSee(
+            'name="tag_ids[]" value="'.$tag->id.'"',
+            false
+        );
+
+        $this->assertDatabaseCount('contacts', 0);
     }
 
     // 不正な入力ではお問い合わせが保存されないこと
@@ -268,7 +311,7 @@ class ContactTest extends TestCase
         $contact->tags()->attach($tag->id);
 
         $response = $this->actingAs($user)
-            ->get('/admin/contacts/' . $contact->id);
+            ->get('/admin/contacts/'.$contact->id);
 
         $response->assertOk();
         $response->assertViewIs('admin.show');
@@ -277,5 +320,74 @@ class ContactTest extends TestCase
         $response->assertSee($category->contact);
         $response->assertSee($tag->name);
         $response->assertSee($contact->email);
+    }
+
+    // 修正時に入力内容が保持されること
+    public function test_contact_input_is_preserved_after_confirmation(): void
+    {
+        $data = $this->contactData();
+
+        $data['tel1'] = '090';
+        $data['tel2'] = '1234';
+        $data['tel3'] = '5678';
+
+        $tag = Tag::factory()->create();
+
+        $data['tag_ids'] = [$tag->id];
+
+        $response = $this->post('/contacts/confirm', $data);
+
+        $response->assertOk();
+
+        foreach ($data as $key => $value) {
+            $response->assertSessionHasInput($key, $value);
+        }
+
+        $this->assertDatabaseCount('contacts', 0);
+    }
+
+    // 複数のタグが確認画面を経由して保存されること
+    public function test_multiple_tags_are_stored_after_confirmation(): void
+    {
+        $data = $this->contactData();
+
+        $tags = Tag::factory()->count(3)->create();
+
+        $data['tag_ids'] = $tags->pluck('id')->all();
+
+        $response = $this->post('/contacts/confirm', $data);
+
+        $response->assertOk();
+
+        foreach ($tags as $tag) {
+            $response->assertSee($tag->name);
+
+            $response->assertSee(
+                'name="tag_ids[]" value="'.$tag->id.'"',
+                false
+            );
+        }
+
+        $this->assertDatabaseCount('contacts', 0);
+
+        $response = $this->post(
+            '/contacts',
+            $response->viewData('contact')
+        );
+
+        $response->assertRedirect('/thanks');
+
+        $contact = Contact::where('email', $data['email'])
+            ->firstOrFail();
+
+        foreach ($tags as $tag) {
+            $this->assertDatabaseHas('contact_tag', [
+                'contact_id' => $contact->id,
+                'tag_id' => $tag->id,
+            ]);
+        }
+
+        $this->assertDatabaseCount('contacts', 1);
+        $this->assertDatabaseCount('contact_tag', 3);
     }
 }

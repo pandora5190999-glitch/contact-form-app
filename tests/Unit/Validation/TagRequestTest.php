@@ -5,8 +5,8 @@ namespace Tests\Unit\Validation;
 use App\Http\Requests\TagRequest;
 use App\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Validator;
 use Tests\TestCase;
 
 class TagRequestTest extends TestCase
@@ -15,7 +15,7 @@ class TagRequestTest extends TestCase
 
     private function validator(array $data, Tag $tag)
     {
-        $request = new TagRequest();
+        $request = new TagRequest;
 
         $route = new Route(
             ['PUT'],
@@ -27,7 +27,7 @@ class TagRequestTest extends TestCase
         $route->setParameter('tag', $tag);
 
         $request->setRouteResolver(
-            fn() => $route
+            fn () => $route
         );
 
         return Validator::make(

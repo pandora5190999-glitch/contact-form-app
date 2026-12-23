@@ -17,4 +17,9 @@ class Category extends Model
     {
         return $this->hasMany(Contact::class);
     }
+
+    public function getContentAttribute(): string
+    {
+        return $this->contact;
+    }
 }

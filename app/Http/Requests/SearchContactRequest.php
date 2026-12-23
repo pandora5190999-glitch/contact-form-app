@@ -11,9 +11,35 @@ class SearchContactRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->filled('keyword')) {
+            $keyword = $this->input('keyword');
+
+            if (is_string($keyword)) {
+                if (str_contains($keyword, '@')) {
+                    $this->merge([
+                        'email' => $keyword,
+                    ]);
+                } else {
+                    $this->merge([
+                        'name' => $keyword,
+                    ]);
+                }
+            }
+        }
+
+        if (in_array($this->input('gender'), [0, '0'], true)) {
+            $this->merge([
+                'gender' => null,
+            ]);
+        }
+    }
+
     public function rules(): array
     {
         return [
+            'keyword' => 'nullable|string',
             'name' => 'nullable|string',
             'email' => 'nullable|string',
             'gender' => 'nullable|in:1,2,3',

@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Contact;
-use App\Models\Category;
-use App\Models\Tag;
 use App\Http\Requests\ContactRequest;
-use Illuminate\Support\Facades\DB;
+use App\Models\Category;
+use App\Models\Contact;
+use App\Models\Tag;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 
 class ContactController extends Controller
 {
@@ -28,13 +28,29 @@ class ContactController extends Controller
     {
         $contact = $request->validated();
 
+        $request->flashOnly([
+            'last_name',
+            'first_name',
+            'gender',
+            'email',
+            'tel',
+            'tel1',
+            'tel2',
+            'tel3',
+            'address',
+            'building',
+            'category_id',
+            'tag_ids',
+            'detail',
+        ]);
+
         $category = Category::findOrFail(
             $contact['category_id']
         );
 
         $tags = Tag::whereIn(
             'id',
-            $contact['tags'] ?? []
+            $contact['tag_ids'] ?? []
         )->get();
 
         return view('contact.confirm', compact(
@@ -52,11 +68,11 @@ class ContactController extends Controller
         DB::transaction(function () use ($validated) {
 
             $contact = Contact::create(
-                Arr::except($validated, ['tags'])
+                Arr::except($validated, ['tag_ids'])
             );
 
             $contact->tags()->sync(
-                $validated['tags'] ?? []
+                $validated['tag_ids'] ?? []
             );
         });
 
