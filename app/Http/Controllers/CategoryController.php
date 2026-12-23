@@ -42,6 +42,7 @@ class CategoryController extends Controller
             $query->where(function ($q) use ($name) {
                 $q->where('last_name', 'like', "%{$name}%")
                     ->orWhere('first_name', 'like', "%{$name}%")
+                    ->orWhere('email', 'like', "%{$name}%")
                     ->orWhereRaw(
                         'CONCAT(last_name, first_name) LIKE ?',
                         ["%{$name}%"]

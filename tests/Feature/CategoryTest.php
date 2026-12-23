@@ -343,4 +343,242 @@ class CategoryTest extends TestCase
         $response->assertRedirect('/admin');
         $response->assertSessionHasErrors('gender');
     }
+
+    // キーワードで氏名を検索できる
+    public function test_contacts_can_be_searched_by_name_keyword(): void
+    {
+        $user = User::factory()->create();
+
+        $contact1 = Contact::factory()->create([
+            'last_name' => '山田',
+            'first_name' => '太郎',
+        ]);
+
+        $contact2 = Contact::factory()->create([
+            'last_name' => '佐藤',
+            'first_name' => '花子',
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get('/admin?'.http_build_query([
+                'keyword' => '山田太郎',
+                'gender' => 0,
+            ]));
+
+        $response->assertOk();
+        $response->assertSee($contact1->email);
+        $response->assertDontSee($contact2->email);
+    }
+
+    // キーワードでメールアドレスを検索できる
+    public function test_contacts_can_be_searched_by_email_keyword(): void
+    {
+        $user = User::factory()->create();
+
+        Contact::factory()->create([
+            'email' => 'yamada@example.com',
+        ]);
+
+        Contact::factory()->create([
+            'email' => 'sato@example.com',
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get('/admin?'.http_build_query([
+                'keyword' => 'yamada@example.com',
+                'gender' => 0,
+            ]));
+
+        $response->assertOk();
+        $response->assertSee('yamada@example.com');
+        $response->assertDontSee('sato@example.com');
+    }
+
+    // キーワードでメールアドレスの部分一致検索ができる
+    public function test_contacts_can_be_searched_by_partial_email_keyword(): void
+    {
+        $user = User::factory()->create();
+
+        Contact::factory()->create([
+            'last_name' => '山田',
+            'first_name' => '太郎',
+            'email' => 'yamada@example.com',
+        ]);
+
+        Contact::factory()->create([
+            'last_name' => '佐藤',
+            'first_name' => '花子',
+            'email' => 'sato@example.com',
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get('/admin?'.http_build_query([
+                'keyword' => 'yamada',
+                'gender' => 0,
+            ]));
+
+        $response->assertOk();
+        $response->assertSee('yamada@example.com');
+        $response->assertDontSee('sato@example.com');
+    }
+
+    // 性別が未選択の場合は全性別を表示する
+    public function test_gender_zero_displays_all_genders(): void
+    {
+        $user = User::factory()->create();
+
+        $male = Contact::factory()->create([
+            'gender' => 1,
+        ]);
+
+        $female = Contact::factory()->create([
+            'gender' => 2,
+        ]);
+
+        $other = Contact::factory()->create([
+            'gender' => 3,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get('/admin?gender=0');
+
+        $response->assertOk();
+        $response->assertSee($male->email);
+        $response->assertSee($female->email);
+        $response->assertSee($other->email);
+    }
+
+    // キーワード・性別・カテゴリを組み合わせて検索できる
+    public function test_contacts_can_be_searched_by_combined_conditions(): void
+    {
+        $user = User::factory()->create();
+
+        $category1 = Category::factory()->create();
+        $category2 = Category::factory()->create();
+
+        $target = Contact::factory()->create([
+            'last_name' => '山田',
+            'gender' => 1,
+            'category_id' => $category1->id,
+        ]);
+
+        $differentName = Contact::factory()->create([
+            'last_name' => '佐藤',
+            'first_name' => '花子',
+            'email' => 'sato@example.com',
+            'gender' => 1,
+            'category_id' => $category1->id,
+        ]);
+
+        $differentGender = Contact::factory()->create([
+            'last_name' => '山田',
+            'gender' => 2,
+            'category_id' => $category1->id,
+        ]);
+
+        $differentCategory = Contact::factory()->create([
+            'last_name' => '山田',
+            'gender' => 1,
+            'category_id' => $category2->id,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get('/admin?'.http_build_query([
+                'keyword' => '山田',
+                'gender' => 1,
+                'category_id' => $category1->id,
+            ]));
+
+        $response->assertOk();
+        $response->assertSee($target->email);
+        $response->assertDontSee($differentName->email);
+        $response->assertDontSee($differentGender->email);
+        $response->assertDontSee($differentCategory->email);
+
+        $this->assertSame(
+            [$target->id],
+            $response->viewData('contacts')->pluck('id')->all()
+        );
+    }
+
+    // お問い合わせ一覧にカテゴリ名が表示される
+    public function test_contact_category_name_is_displayed(): void
+    {
+        $user = User::factory()->create();
+
+        $category = Category::factory()->create([
+            'contact' => '商品のお届けについて',
+        ]);
+
+        Contact::factory()->create([
+            'category_id' => $category->id,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get('/admin');
+
+        $response->assertOk();
+
+        $this->assertGreaterThanOrEqual(
+            2,
+            substr_count(
+                $response->getContent(),
+                '商品のお届けについて'
+            )
+        );
+    }
+
+    // キーワードで絞り込んだお問い合わせをCSV出力できる
+    public function test_keyword_filtered_contacts_can_be_exported(): void
+    {
+        $user = User::factory()->create();
+
+        Contact::factory()->create([
+            'last_name' => '山田',
+            'first_name' => '太郎',
+            'email' => 'yamada@example.com',
+        ]);
+
+        Contact::factory()->create([
+            'last_name' => '佐藤',
+            'first_name' => '花子',
+            'email' => 'sato@example.com',
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get('/contacts/export?'.http_build_query([
+                'keyword' => 'yamada',
+                'gender' => 0,
+            ]));
+
+        $response->assertOk();
+        $response->assertDownload('contacts.csv');
+
+        $content = $response->streamedContent();
+
+        $this->assertStringContainsString(
+            'yamada@example.com',
+            $content
+        );
+
+        $this->assertStringNotContainsString(
+            'sato@example.com',
+            $content
+        );
+    }
+
+    // 管理画面の検索時に不正なキーワードを拒否する
+    public function test_admin_search_rejects_invalid_keyword(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)
+            ->from('/admin')
+            ->get('/admin?'.http_build_query([
+                'keyword' => ['山田'],
+            ]));
+
+        $response->assertRedirect('/admin');
+        $response->assertSessionHasErrors('keyword');
+    }
 }

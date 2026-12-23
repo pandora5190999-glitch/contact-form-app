@@ -136,4 +136,30 @@ class SearchContactRequestTest extends TestCase
             $validator->errors()->has('email')
         );
     }
+
+    // 正しいキーワードを受け付ける
+    public function test_valid_keyword_is_accepted(): void
+    {
+        foreach (['山田', 'test@example.com', 'example'] as $keyword) {
+            $validator = $this->validator([
+                'keyword' => $keyword,
+            ]);
+
+            $this->assertTrue($validator->passes());
+        }
+    }
+
+    // 不正なキーワードを拒否する
+    public function test_invalid_keyword_is_rejected(): void
+    {
+        $validator = $this->validator([
+            'keyword' => ['山田'],
+        ]);
+
+        $this->assertTrue($validator->fails());
+
+        $this->assertTrue(
+            $validator->errors()->has('keyword')
+        );
+    }
 }
