@@ -10,7 +10,7 @@ class Category extends Model
     use HasFactory;
 
     protected $fillable = [
-        'contact',
+        'content',
     ];
 
     public function contacts()
@@ -18,8 +18,8 @@ class Category extends Model
         return $this->hasMany(Contact::class);
     }
 
-    public function getContentAttribute(): string
+    public function getContactAttribute(): string
     {
-        return $this->contact;
+        return $this->content;
     }
 }

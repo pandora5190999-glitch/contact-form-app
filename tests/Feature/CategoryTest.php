@@ -507,7 +507,7 @@ class CategoryTest extends TestCase
         $user = User::factory()->create();
 
         $category = Category::factory()->create([
-            'contact' => '商品のお届けについて',
+            'content' => '商品のお届けについて',
         ]);
 
         Contact::factory()->create([

@@ -76,15 +76,25 @@ class CategoryTest extends TestCase
     }
 
     // contentアクセサでカテゴリ名を取得できる
-    public function test_category_content_returns_contact_value(): void
+    public function test_category_contact_returns_content_value(): void
     {
         $category = Category::factory()->create([
-            'contact' => '商品のお届けについて',
+            'content' => '商品のお届けについて',
+        ]);
+
+        $this->assertDatabaseHas('categories', [
+            'id' => $category->id,
+            'content' => '商品のお届けについて',
         ]);
 
         $this->assertSame(
             '商品のお届けについて',
             $category->content
+        );
+
+        $this->assertSame(
+            '商品のお届けについて',
+            $category->contact
         );
     }
 }

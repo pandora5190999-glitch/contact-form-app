@@ -207,7 +207,7 @@ class ContactTest extends TestCase
     public function test_contact_form_has_categories_and_tags(): void
     {
         $category = Category::factory()->create([
-            'contact' => '商品について',
+            'content' => '商品について',
         ]);
 
         $tag = Tag::factory()->create([
@@ -297,7 +297,7 @@ class ContactTest extends TestCase
         $user = User::factory()->create();
 
         $category = Category::factory()->create([
-            'contact' => '商品について',
+            'content' => '商品について',
         ]);
 
         $contact = Contact::factory()->create([

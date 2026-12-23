@@ -9,7 +9,7 @@ class CategoryFactory extends Factory
     public function definition(): array
     {
         return [
-            'contact' => fake()->unique()->word()
+            'content' => fake()->unique()->word()
                 .'についてのお問い合わせ',
         ];
     }

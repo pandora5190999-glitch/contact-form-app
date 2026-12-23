@@ -130,7 +130,7 @@ class CategoryController extends Controller
                     $contact->tel,
                     $contact->address,
                     $contact->building,
-                    $contact->category?->contact,
+                    $contact->category?->content,
                     $contact->detail,
                     $contact->created_at->format('Y-m-d H:i:s'),
                 ], ',', '"', '');

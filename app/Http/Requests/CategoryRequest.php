@@ -15,11 +15,11 @@ class CategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'contact' => [
+            'content' => [
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('categories', 'contact')
+                Rule::unique('categories', 'content')
                     ->ignore($this->route('category')),
             ],
         ];
@@ -28,10 +28,10 @@ class CategoryRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'contact.required' => 'カテゴリー名を入力してください。',
-            'contact.string' => 'カテゴリー名は文字列で入力してください。',
-            'contact.max' => 'カテゴリー名は255文字以内で入力してください。',
-            'contact.unique' => 'このカテゴリーはすでに登録されています。',
+            'content.required' => 'カテゴリー名を入力してください。',
+            'content.string' => 'カテゴリー名は文字列で入力してください。',
+            'content.max' => 'カテゴリー名は255文字以内で入力してください。',
+            'content.unique' => 'このカテゴリーはすでに登録されています。',
         ];
     }
 }

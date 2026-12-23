@@ -237,7 +237,7 @@ class ContactTest extends TestCase
     public function test_contact_details_can_be_retrieved(): void
     {
         $category = Category::factory()->create([
-            'contact' => '商品について',
+            'content' => '商品について',
         ]);
 
         $contact = Contact::factory()->create([

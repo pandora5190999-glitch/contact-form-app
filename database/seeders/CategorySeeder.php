@@ -19,7 +19,7 @@ class CategorySeeder extends Seeder
 
         foreach ($categories as $category) {
             Category::firstOrCreate([
-                'contact' => $category,
+                'content' => $category,
             ]);
         }
     }
