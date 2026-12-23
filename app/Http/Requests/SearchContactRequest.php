@@ -39,11 +39,11 @@ class SearchContactRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'keyword' => 'nullable|string',
+            'keyword' => 'nullable|string|max:255',
             'name' => 'nullable|string',
             'email' => 'nullable|string',
-            'gender' => 'nullable|in:1,2,3',
-            'category_id' => 'nullable|exists:categories,id',
+            'gender' => 'nullable|integer|in:1,2,3',
+            'category_id' => 'nullable|integer|exists:categories,id',
             'date' => 'nullable|date_format:Y-m-d',
         ];
     }
