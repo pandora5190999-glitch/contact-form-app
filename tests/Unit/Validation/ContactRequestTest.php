@@ -28,7 +28,7 @@ class ContactRequestTest extends TestCase
             'building' => 'テストビル',
             'category_id' => $category->id,
             'detail' => 'テスト用のお問い合わせです。',
-            'tags' => [$tag->id],
+            'tag_ids' => [$tag->id],
         ];
     }
 
@@ -86,7 +86,7 @@ class ContactRequestTest extends TestCase
     {
         $data = $this->validData();
 
-        unset($data['building'], $data['tags']);
+        unset($data['building'], $data['tag_ids']);
 
         $this->assertTrue(
             $this->validator($data)->passes()
@@ -207,7 +207,7 @@ class ContactRequestTest extends TestCase
 
         $tags = Tag::factory()->count(3)->create();
 
-        $data['tags'] = $tags->pluck('id')->all();
+        $data['tag_ids'] = $tags->pluck('id')->all();
 
         $this->assertTrue(
             $this->validator($data)->passes()
@@ -218,13 +218,13 @@ class ContactRequestTest extends TestCase
     public function test_nonexistent_tag_is_rejected(): void
     {
         $data = $this->validData();
-        $data['tags'] = [999999];
+        $data['tag_ids'] = [999999];
 
         $validator = $this->validator($data);
 
         $this->assertTrue($validator->fails());
         $this->assertTrue(
-            $validator->errors()->has('tags.0')
+            $validator->errors()->has('tag_ids.0')
         );
     }
 
@@ -233,15 +233,15 @@ class ContactRequestTest extends TestCase
     {
         $data = $this->validData();
 
-        $tagId = $data['tags'][0];
+        $tagId = $data['tag_ids'][0];
 
-        $data['tags'] = [$tagId, $tagId];
+        $data['tag_ids'] = [$tagId, $tagId];
 
         $validator = $this->validator($data);
 
         $this->assertTrue($validator->fails());
         $this->assertTrue(
-            $validator->errors()->has('tags.0')
+            $validator->errors()->has('tag_ids.0')
         );
     }
 
@@ -249,13 +249,13 @@ class ContactRequestTest extends TestCase
     public function test_tags_must_be_an_array(): void
     {
         $data = $this->validData();
-        $data['tags'] = 'invalid';
+        $data['tag_ids'] = 'invalid';
 
         $validator = $this->validator($data);
 
         $this->assertTrue($validator->fails());
         $this->assertTrue(
-            $validator->errors()->has('tags')
+            $validator->errors()->has('tag_ids')
         );
     }
 }

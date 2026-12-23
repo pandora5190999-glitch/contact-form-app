@@ -23,8 +23,8 @@ class ContactRequest extends FormRequest
             'building' => 'nullable|string|max:255',
             'category_id' => 'required|exists:categories,id',
             'detail' => 'required|string|max:120',
-            'tags' => 'nullable|array',
-            'tags.*' => 'integer|distinct|exists:tags,id',
+            'tag_ids' => 'nullable|array',
+            'tag_ids.*' => 'integer|distinct|exists:tags,id',
         ];
     }
 
@@ -42,7 +42,7 @@ class ContactRequest extends FormRequest
             'category_id.required' => 'お問い合わせの種類を選択してください',
             'detail.required' => 'お問い合わせ内容を入力してください',
             'detail.max' => 'お問い合わせ内容は120文字以内で入力してください',
-            'tags.*.exists' => 'タグを正しく選択してください',
+            'tag_ids.*.exists' => 'タグを正しく選択してください',
         ];
     }
 }

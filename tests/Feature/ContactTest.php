@@ -101,7 +101,7 @@ class ContactTest extends TestCase
         $tag = Tag::factory()->create();
 
         $data = $this->contactData();
-        $data['tags'] = [$tag->id];
+        $data['tag_ids'] = [$tag->id];
 
         $response = $this->post('/contacts', $data);
 
@@ -238,7 +238,7 @@ class ContactTest extends TestCase
             'name' => '重要',
         ]);
 
-        $data['tags'] = [$tag->id];
+        $data['tag_ids'] = [$tag->id];
 
         $response = $this->post(
             '/contacts/confirm',
@@ -257,6 +257,15 @@ class ContactTest extends TestCase
         $response->assertSee($data['email']);
         $response->assertSee($category->contact);
         $response->assertSee($tag->name);
+
+        $response->assertViewHas('contact', $data);
+
+        $response->assertSee(
+            'name="tag_ids[]" value="'.$tag->id.'"',
+            false
+        );
+
+        $this->assertDatabaseCount('contacts', 0);
     }
 
     // 不正な入力ではお問い合わせが保存されないこと
@@ -311,5 +320,74 @@ class ContactTest extends TestCase
         $response->assertSee($category->contact);
         $response->assertSee($tag->name);
         $response->assertSee($contact->email);
+    }
+
+    // 修正時に入力内容が保持されること
+    public function test_contact_input_is_preserved_after_confirmation(): void
+    {
+        $data = $this->contactData();
+
+        $data['tel1'] = '090';
+        $data['tel2'] = '1234';
+        $data['tel3'] = '5678';
+
+        $tag = Tag::factory()->create();
+
+        $data['tag_ids'] = [$tag->id];
+
+        $response = $this->post('/contacts/confirm', $data);
+
+        $response->assertOk();
+
+        foreach ($data as $key => $value) {
+            $response->assertSessionHasInput($key, $value);
+        }
+
+        $this->assertDatabaseCount('contacts', 0);
+    }
+
+    // 複数のタグが確認画面を経由して保存されること
+    public function test_multiple_tags_are_stored_after_confirmation(): void
+    {
+        $data = $this->contactData();
+
+        $tags = Tag::factory()->count(3)->create();
+
+        $data['tag_ids'] = $tags->pluck('id')->all();
+
+        $response = $this->post('/contacts/confirm', $data);
+
+        $response->assertOk();
+
+        foreach ($tags as $tag) {
+            $response->assertSee($tag->name);
+
+            $response->assertSee(
+                'name="tag_ids[]" value="'.$tag->id.'"',
+                false
+            );
+        }
+
+        $this->assertDatabaseCount('contacts', 0);
+
+        $response = $this->post(
+            '/contacts',
+            $response->viewData('contact')
+        );
+
+        $response->assertRedirect('/thanks');
+
+        $contact = Contact::where('email', $data['email'])
+            ->firstOrFail();
+
+        foreach ($tags as $tag) {
+            $this->assertDatabaseHas('contact_tag', [
+                'contact_id' => $contact->id,
+                'tag_id' => $tag->id,
+            ]);
+        }
+
+        $this->assertDatabaseCount('contacts', 1);
+        $this->assertDatabaseCount('contact_tag', 3);
     }
 }
