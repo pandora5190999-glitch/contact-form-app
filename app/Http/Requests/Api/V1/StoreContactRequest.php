@@ -39,15 +39,15 @@ class StoreContactRequest extends FormRequest
             'email.required' => 'メールアドレスを入力してください',
             'email.email' => 'メールアドレスはメール形式で入力してください',
             'tel.required' => '電話番号を入力してください',
-            'tel.regex' => '電話番号は10桁または11桁の数字で入力してください',
+            'tel.regex' => '電話番号はハイフンなしの10〜11桁で入力してください',
             'address.required' => '住所を入力してください',
             'category_id.required' => 'お問い合わせの種類を選択してください',
-            'category_id.exists' => '指定されたカテゴリが存在しません',
+            'category_id.exists' => '選択されたカテゴリーが存在しません',
             'detail.required' => 'お問い合わせ内容を入力してください',
             'detail.max' => 'お問い合わせ内容は120文字以内で入力してください',
             'tag_ids.array' => 'タグは配列で指定してください',
             'tag_ids.*.integer' => 'タグの値が不正です',
-            'tag_ids.*.exists' => '指定されたタグが存在しません',
+            'tag_ids.*.exists' => '選択されたタグが存在しません',
         ];
     }
 }
