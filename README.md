@@ -59,7 +59,7 @@ docker run --rm \
 
 5. アプリケーションキーの作成
 ```
-sail artisan key:generate
+./vendor/bin/sail artisan key:generate
 ```
 
 6. データベースのマイグレーションとシーディング
