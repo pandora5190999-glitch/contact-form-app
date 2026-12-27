@@ -23,7 +23,7 @@
 ## 環境構築手順
 1. リポジトリをクローン
 ```
-git clone git@github.com:pandora5190999-glitch/contact-from-app.git
+git clone git@github.com:pandora5190999-glitch/contact-form-app.git
 cd contact-from-app
 ```
 
