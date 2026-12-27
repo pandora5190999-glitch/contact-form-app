@@ -24,7 +24,7 @@
 1. リポジトリをクローン
 ```
 git clone git@github.com:pandora5190999-glitch/contact-form-app.git
-cd contact-from-app
+cd contact-form-app
 ```
 
 
